@@ -215,7 +215,8 @@ def header(lang, pid, prefix):
     langs = "".join(f'<a href="{lp(l)}" hreflang="{l}" lang="{l}" title="{LANG_NAMES[l]}"{" aria-current=\"true\"" if l == lang else ""}>{l}</a>' for l in LANGS)
     if len(LANGS) > 3:   # conveasy.ai: eight languages fit better in a menu than in a row
         items = "".join(f'<a href="{lp(l)}" hreflang="{l}" lang="{l}"{" aria-current=\"true\"" if l == lang else ""}>{e(LANG_NAMES[l])}</a>' for l in LANGS)
-        lang_nav = f'<details class="dd dd-lang"><summary aria-label="Language: {e(LANG_NAMES[lang])}"><span class="globe" aria-hidden="true"></span>{lang.upper()}</summary><div class="dd-menu">{items}</div></details>'
+        # 28 Nov: in the header bar itself (not in the menu), so it is also there on phones
+        lang_nav = f'<details class="dd dd-lang head-lang"><summary aria-label="Language: {e(LANG_NAMES[lang])}"><span class="globe" aria-hidden="true"></span>{lang.upper()}</summary><div class="dd-menu">{items}</div></details>'
     else:
         lang_nav = f'<div class="lang" aria-label="Language">{langs}</div>'
     mob_prod = "".join(f'<a href="{h(p)}">{e(P[p][lang]["name"])}</a>' for p in PRODUCTS)
@@ -228,8 +229,8 @@ def header(lang, pid, prefix):
 <a href="{h("pricing")}"{cur("pricing")}>{e(u["pricing"])}</a>
 <a href="{h("about")}"{cur("about")}>{e(u["about"])}</a>
 <a href="{h("contact")}"{cur("contact")}>{e(u["contact"])}</a>
-{lang_nav}
 </nav>
+{lang_nav}
 <a class="btn btn-primary btn-head" href="{h("contact")}">{e(u["demo"])}</a>
 <details class="mobile-menu"><summary>{e(u["menu"])}</summary><div class="mobile-panel">
 <span class="group-label">{e(u["products"])}</span>{mob_prod}
