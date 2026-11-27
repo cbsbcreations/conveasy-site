@@ -135,11 +135,14 @@ photo library, kiosk hardware 1599, voice greeting per page language, both demos
 
 ## Business facts used on the site
 - Company: Balloz Solutions LLC, 1209 Mountain Road Pl NE STE N, Albuquerque, NM 87110 ("Road" written out, not "Rd").
-  EIN 61-2205005. Email conveasyai@gmail.com. Phone for calls: +1 878 880 1550 (PHONE_DISPLAY / PHONE_TEL in content.py), shown in
-  the footer, on the contact page ("Liever bellen?"), in the company details on the about and legal pages, on /privacy, /terms and
-  /data-deletion, in llms.txt and in the structured data (Organization: legalName, taxID, address, telephone).
-  Since 13 Nov 2026 the WhatsApp number +32 456 56 47 47 is no longer printed anywhere; the WhatsApp buttons still open a chat
-  with it (WA_LINK).
+  EIN 61-2205005. Email conveasyai@gmail.com. Since 27 Nov 2026 the company's name, US address and EIN appear only on the legal
+  pages (the privacy-and-terms page in each language, and /privacy, /terms and /data-deletion), so visitors don't meet a US
+  company first: not in the footer, on the about page, on the Belgium pages, in llms.txt or in the structured data. Don't add
+  them back elsewhere, and never call Conveasy Belgian either.
+  Phone for calls: +32 456 56 47 47 since 27 Nov 2026 (PHONE_DISPLAY / PHONE_TEL in content.py; was +1 878 880 1550), shown in
+  the footer, on the contact page ("Liever bellen?"), in llms.txt and in the structured data (Organization telephone).
+  The legal pages keep the US company's own number +1 878 880 1550 (COMPANY_PHONE_* in content.py, and in the legal texts).
+  The WhatsApp buttons open a chat with the same +32 number (WA_LINK); from 13 to 27 Nov 2026 it was not printed anywhere.
 - Prices/month: WhatsApp AI 99, webshop 79, kiosk 89, Marketing AI 69 (includes Google/Apple Wallet stamp card).
 - Setup: voice AI 299, others 199, bundle voice+WhatsApp+webshop+kiosk 399. Kiosk hardware 1599 (21.5" table stand), payable in 3 instalments.
 - 1 week free trial. Over the limit = upgrade to a bigger plan. Live within max 10 days.

@@ -13,8 +13,7 @@ Key facts:
 - Works for every kind of restaurant: it uses the restaurant's own menu. Pages for frituren (Belgian fry shops), sushi restaurants, pizzerias, burger restaurants, kebab shops and all other restaurants.
 - Table reservations 24/7 through the phone AI and the WhatsApp AI; each reservation (name, date, time, party size) lands in the dashboard. Included in the phone AI and WhatsApp AI price at no extra cost.
 - Marketing AI: €69/month. Announcements to customers on all channels, Google review links, automatic emails for a second order and for unfinished orders, prepaid cards, and a digital stamp card in Google Wallet and Apple Wallet with notifications.
-- Contact: phone +1 878 880 1550, email conveasyai@gmail.com, WhatsApp and demo requests at https://conveasy.be/en/contact
-- Company: Balloz Solutions LLC, 1209 Mountain Road Pl NE STE N, Albuquerque, NM 87110, USA. EIN 61-2205005.
+- Contact: phone +32 456 56 47 47, email conveasyai@gmail.com, WhatsApp and demo requests at https://conveasy.be/en/contact
 
 ## Products (English)
 - [Phone AI](https://conveasy.be/en/phone-ai): Answers every call, even during the rush. The order goes straight to the kitchen.
@@ -38,7 +37,7 @@ Key facts:
 - [Contact](https://conveasy.be/en/contact)
 
 ## Voice AI for restaurants in Belgium (English pages)
-- [Voice AI for restaurants in Belgium](https://conveasy.be/en/voice-ai-restaurants-belgium): what Conveasy's phone AI does, how it differs from AI receptionists, reservation assistants and build-it-yourself platforms, prices. Conveasy is made by Balloz Solutions LLC (USA) for restaurants in Belgium.
+- [Voice AI for restaurants in Belgium](https://conveasy.be/en/voice-ai-restaurants-belgium): what Conveasy's phone AI does, how it differs from AI receptionists, reservation assistants and build-it-yourself platforms, prices.
 - [AI phone assistants for restaurants in Belgium, compared](https://conveasy.be/en/ai-phone-assistants-restaurants-belgium-compared): order-taking AI (Conveasy, fonio.ai), reservation assistants (Zenchef Call AI, HorecaHub.ai), phone systems with AI (CloudTalk, Dstny) and platforms (Retell AI, Famulor, Jotform), with what each suits; facts about others from their own websites, checked 19 November 2026.
 - [Which AI takes phone orders for a Belgian frituur?](https://conveasy.be/en/ai-phone-orders-frituur): Conveasy's phone AI is made for it. It takes the complete frituur order by phone, with your own menu and prices, and sends it to the kitchen.
 - [How much does an AI phone assistant cost for a restaurant in Belgium?](https://conveasy.be/en/ai-phone-assistant-cost-restaurant): At Conveasy the phone AI costs €249 a month for 500 minutes, €449 for 1,000 minutes or €799 for 2,000 minutes, plus a one-time setup fee of €299.

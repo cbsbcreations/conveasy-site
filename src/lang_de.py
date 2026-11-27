@@ -35,7 +35,6 @@ DATA = {
             ("Bestellungen kommen an", "Jede Bestellung landet in Ihrem Dashboard und wird in der Küche gedruckt, Tag und Nacht."),
         ],
         "foot_tag": "KI-Bestellungen für Restaurants. Telefon, WhatsApp, Webshop und Kiosk in einem System.",
-        "foot_company": "Conveasy ist eine Marke der Balloz Solutions LLC, 1209 Mountain Road Pl NE STE N, Albuquerque, NM 87110, USA. EIN: 61-2205005.",
         "foot_legal": "Datenschutz und AGB", "foot_app": "Kunden-Login",
         "foot_rights": "© 2026 Conveasy",
         "per_month": "/Monat", "from": "ab",
@@ -285,13 +284,12 @@ DATA = {
             ("Angefangen in unserem eigenen Restaurant", "Conveasy begann bei Eatpoint, unserem eigenen Imbiss. Telefonbestellungen gingen zur Stoßzeit verloren, und Plattformen nahmen einen großen Teil jeder Bestellung. Also haben wir eine KI gebaut, die das Telefon annimmt, und danach WhatsApp, einen Webshop und einen Kiosk."),
             ("Jede Funktion zur Stoßzeit getestet", "Alles, was wir bauen, nutzen wir zuerst selbst am Freitag- und Samstagabend. Erst wenn es dort funktioniert, geben wir es an andere Restaurants weiter."),
             ("Eatpoint in Zahlen", "{{PH:Zahlen von Eatpoint, z. B. Anrufe pro Monat, von der KI angenommene Bestellungen, gesparte Provision}}"),
-            ("Das Unternehmen", "Conveasy ist eine Marke der Balloz Solutions LLC, 1209 Mountain Road Pl NE STE N, Albuquerque, NM 87110, USA. EIN: 61-2205005. Telefon: +1 878 880 1550. E-Mail: conveasyai@gmail.com"),
         ],
     },
 
     "CONTACT": {
         "title": "Kontakt und Demo | Conveasy",
-        "desc": "Fragen Sie eine Demo von Conveasy an, schreiben Sie uns auf WhatsApp oder rufen Sie +1 878 880 1550 an.",
+        "desc": "Fragen Sie eine Demo von Conveasy an, schreiben Sie uns auf WhatsApp oder rufen Sie +32 456 56 47 47 an.",
         "h1": "Demo anfragen",
         "lead": "Hinterlassen Sie Ihre Daten oder schreiben Sie uns auf WhatsApp. Wir zeigen Ihnen, wie Conveasy mit Ihrer Speisekarte funktioniert.",
         "wa_h": "Lieber WhatsApp?", "wa_text": "Schreiben Sie uns eine Nachricht. Wir antworten so schnell wie möglich.", "copy": "Nummer kopieren", "copied": "Kopiert",

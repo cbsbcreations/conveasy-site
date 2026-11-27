@@ -231,9 +231,8 @@ def apply(ns):
         h["desc"] = o["home_desc"]
         h["made_by"] = o["made_by"]
         h["story_title"], h["story_text"] = o["story"]
-        company = ABOUT[l]["blocks"][-1]
         ABOUT[l].update({k: v for k, v in o["about"].items() if k != "blocks"})
-        ABOUT[l]["blocks"] = list(o["about"]["blocks"]) + [company]
+        ABOUT[l]["blocks"] = list(o["about"]["blocks"])  # Nov 27: the company's details only on the legal page
         # 24/7 reservations via phone AI and WhatsApp AI
         r = o["resv"]
         for pid in ("phone", "whatsapp"):

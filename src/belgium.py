@@ -10,7 +10,7 @@ from receptionist, reservation and build-it-yourself voice AI, and what it costs
 - q_*: one short page per question, the answer first.
 
 Only in Dutch, French and English (PAGE_LANGS): the languages of Belgium plus English for international assistants.
-Rules: nothing invented; Conveasy is made by a US company (Balloz Solutions LLC) and never called Belgian; prices as on the
+Rules: nothing invented; Conveasy is never called Belgian, and its company details (US) stay on the legal page only; prices as on the
 pricing page. build.py uses SLUGS, PAGE_LANGS, PIDS, name(), meta(), page(), extend_ld(), nav() and llms_lines().
 """
 import re
@@ -64,8 +64,7 @@ T["en"] = {
         ("h2", "Compare and read more"),
         ("p", "How Conveasy compares with reservation assistants, phone systems with AI and build-it-yourself platforms: [[be_compare|AI phone assistants for restaurants in Belgium, compared]]."),
         ("qlinks",)],
-    "faqs": [("Is Conveasy a Belgian company?", "Conveasy is made by Balloz Solutions LLC, a company in the United States. It is built for restaurants in Belgium: it speaks Dutch and French, works on the restaurant's own Belgian number and runs at restaurants in Heusden-Zolder and Genk."),
-             ("Does Conveasy work with my till?", "It works separately from your till. Orders go to the kitchen printer and the kitchen screen, so you don't need a POS integration."),
+    "faqs": [("Does Conveasy work with my till?", "It works separately from your till. Orders go to the kitchen printer and the kitchen screen, so you don't need a POS integration."),
              ("Which restaurants is it for?", "Takeaway and delivery restaurants such as frituren, pizzerias, kebab and burger restaurants, and restaurants that also take table reservations. In Belgium it runs at Eatpoint and Eethuis Orient in Heusden-Zolder and City Food Lounge in Genk."),
              ("Can it also take WhatsApp orders?", "Yes. The WhatsApp AI takes orders on the restaurant's own WhatsApp number for €99 a month, with a payment link for deliveries.")],
 },
@@ -242,8 +241,7 @@ T["nl"] = {
         ("h2", "Vergelijk en lees meer"),
         ("p", "Hoe Conveasy zich verhoudt tot reservatie-assistenten, telefooncentrales met AI en zelfbouwplatformen: [[be_compare|AI-telefoonassistenten voor restaurants in België vergeleken]]."),
         ("qlinks",)],
-    "faqs": [("Is Conveasy een Belgisch bedrijf?", "Conveasy is een product van Balloz Solutions LLC, een bedrijf in de Verenigde Staten. Het is gemaakt voor restaurants in België: het spreekt Nederlands en Frans, werkt op het eigen Belgische nummer van het restaurant en draait bij restaurants in Heusden-Zolder en Genk."),
-             ("Werkt Conveasy met mijn kassa?", "Het werkt los van je kassa. Bestellingen gaan naar de keukenprinter en het keukenscherm, dus je hebt geen kassakoppeling nodig."),
+    "faqs": [("Werkt Conveasy met mijn kassa?", "Het werkt los van je kassa. Bestellingen gaan naar de keukenprinter en het keukenscherm, dus je hebt geen kassakoppeling nodig."),
              ("Voor welke restaurants is het?", "Voor afhaal- en leverzaken zoals frituren, pizzeria's, kebab- en burgerzaken, en voor restaurants die ook tafelreservaties aannemen. In België draait het bij Eatpoint en Eethuis Orient in Heusden-Zolder en City Food Lounge in Genk."),
              ("Kan het ook bestellingen via WhatsApp aannemen?", "Ja. De WhatsApp AI neemt bestellingen aan op het eigen WhatsApp-nummer van het restaurant, voor €99 per maand, met een betaallink voor leveringen.")],
 },
@@ -420,8 +418,7 @@ T["fr"] = {
         ("h2", "Comparer et en savoir plus"),
         ("p", "Comment Conveasy se compare aux assistants de réservation, aux centraux téléphoniques avec IA et aux plateformes à construire soi-même : [[be_compare|les assistants téléphoniques IA pour restaurants en Belgique comparés]]."),
         ("qlinks",)],
-    "faqs": [("Conveasy est-il une entreprise belge ?", "Conveasy est un produit de Balloz Solutions LLC, une entreprise des États-Unis. Il est conçu pour les restaurants en Belgique : il parle néerlandais et français, fonctionne sur le numéro belge du restaurant et tourne dans des restaurants à Heusden-Zolder et à Genk."),
-             ("Conveasy fonctionne-t-il avec ma caisse ?", "Il fonctionne indépendamment de votre caisse. Les commandes arrivent sur l'imprimante et l'écran de la cuisine, sans liaison avec la caisse."),
+    "faqs": [("Conveasy fonctionne-t-il avec ma caisse ?", "Il fonctionne indépendamment de votre caisse. Les commandes arrivent sur l'imprimante et l'écran de la cuisine, sans liaison avec la caisse."),
              ("Pour quels restaurants ?", "Pour les restaurants à emporter et en livraison comme les friteries, pizzerias, kebabs et burgers, et pour les restaurants qui prennent aussi des réservations de table. En Belgique, il tourne chez Eatpoint et Eethuis Orient à Heusden-Zolder et chez City Food Lounge à Genk."),
              ("Peut-il aussi prendre les commandes sur WhatsApp ?", "Oui. L'IA WhatsApp prend les commandes sur le numéro WhatsApp du restaurant pour 99 € par mois, avec un lien de paiement pour les livraisons.")],
 },
@@ -665,7 +662,7 @@ def extend_ld(g, lang, pid, graph):
 
 def llms_lines(g):
     L = ["", "## Voice AI for restaurants in Belgium (English pages)",
-         f"- [Voice AI for restaurants in Belgium]({g['url_on'](g['TARGET'], 'en', 'be_voice')}): what Conveasy's phone AI does, how it differs from AI receptionists, reservation assistants and build-it-yourself platforms, prices. Conveasy is made by Balloz Solutions LLC (USA) for restaurants in Belgium.",
+         f"- [Voice AI for restaurants in Belgium]({g['url_on'](g['TARGET'], 'en', 'be_voice')}): what Conveasy's phone AI does, how it differs from AI receptionists, reservation assistants and build-it-yourself platforms, prices.",
          f"- [AI phone assistants for restaurants in Belgium, compared]({g['url_on'](g['TARGET'], 'en', 'be_compare')}): order-taking AI (Conveasy, fonio.ai), reservation assistants (Zenchef Call AI, HorecaHub.ai), phone systems with AI (CloudTalk, Dstny) and platforms (Retell AI, Famulor, Jotform), with what each suits; facts about others from their own websites, checked {CHECKED['en']}."]
     for q in Q_PIDS:
         d = T["en"][q]

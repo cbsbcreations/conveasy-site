@@ -109,10 +109,9 @@ def meta_of(lang, pid):
     return d["title"], d["desc"]
 
 # ---------------- JSON-LD ----------------
-ORG = {"@type": "Organization", "@id": SITE + "/#org", "name": "Conveasy", "legalName": "Balloz Solutions LLC", "url": SITE + "/",
-       "taxID": EIN, "telephone": PHONE_TEL, "email": EMAIL,
-       "address": {"@type": "PostalAddress", "streetAddress": "1209 Mountain Road Pl NE STE N", "addressLocality": "Albuquerque",
-                   "addressRegion": "NM", "postalCode": "87110", "addressCountry": "US"},
+# Nov 27: the company's details (US) stay on the legal page only, not in the structured data
+ORG = {"@type": "Organization", "@id": SITE + "/#org", "name": "Conveasy", "url": SITE + "/",
+       "telephone": PHONE_TEL, "email": EMAIL,
        "description": "AI ordering software for restaurants: phone AI and WhatsApp AI for orders and 24/7 table reservations, commission-free webshop with QR ordering, self-order kiosk and Marketing AI with a digital stamp card in Google and Apple Wallet.",
        "areaServed": ["BE", "NL", "LU", "DE", "CH", "FR", "ES", "PT", "IT"],
        "contactPoint": {"@type": "ContactPoint", "telephone": PHONE_TEL, "contactType": "sales",
@@ -264,7 +263,7 @@ def footer(lang, prefix, page):
 <div><h4>{e(u["sectors"])}</h4><ul>{secs}</ul></div>
 <div><h4>Conveasy</h4><ul><li><a href="{h("pricing")}">{e(u["pricing"])}</a></li><li><a href="{h("calculator")}">{e(CALC[lang]["nav"])}</a></li>{belgium.nav(globals(), lang, prefix)}{restaurants.nav(globals(), lang, prefix)}<li><a href="{h("about")}">{e(u["about"])}</a></li><li><a href="{h("contact")}">{e(u["contact"])}</a></li><li><a href="{h("legal")}">{e(u["foot_legal"])}</a></li><li><a href="{APP_URL}" rel="noopener">{e(u["foot_app"])}</a></li></ul></div>
 </div>
-<div class="foot-bottom"><span>{ph(u["foot_company"], lang, page)}</span><span>{other_site(lang, page)} · {e(u["foot_rights"])}</span></div>
+<div class="foot-bottom"><span>{other_site(lang, page)} · {e(u["foot_rights"])}</span></div>
 </div></footer>'''
 
 def ticket_i(lang, items, channel, when):
@@ -1124,7 +1123,7 @@ def live_extras(outdir):
         if doc["id"] not in OLD_DOCS: continue
         body = (f'<section class="hero"><div class="wrap" style="grid-template-columns:minmax(0,1fr)"><div class="hero-copy"><h1>{e(doc["title"])}</h1></div></div></section>'
                 f'<section class="band" style="padding-top:0"><div class="wrap"><div class="prose">{doc_html(doc)}'
-                f'<p style="margin-top:2em;opacity:.8">{e(LEGAL_DOCS["en"].COMPANY)} · EIN {e(EIN)} · Phone: <a href="tel:{PHONE_TEL}">{e(PHONE_DISPLAY)}</a> · {e(LEGAL_DOCS["en"].EMAIL)}</p>'
+                f'<p style="margin-top:2em;opacity:.8">{e(LEGAL_DOCS["en"].COMPANY)} · EIN {e(EIN)} · Phone: <a href="tel:{COMPANY_PHONE_TEL}">{e(COMPANY_PHONE_DISPLAY)}</a> · {e(LEGAL_DOCS["en"].EMAIL)}</p>'
                 f'<p style="opacity:.8">All legal texts: {others}</p></div></div></section>')
         write(os.path.join(outdir, doc["id"] + ".html"),
               shell("en", "", f'{doc["title"]} | Conveasy', doc["intro"][:155], f'{SITE}/{doc["id"]}', body))
@@ -1184,7 +1183,7 @@ def llms():
          "- Table reservations 24/7 through the phone AI and the WhatsApp AI; each reservation (name, date, time, party size) lands in the dashboard. Included in the phone AI and WhatsApp AI price at no extra cost.",
          "- Marketing AI: €69/month. Announcements to customers on all channels, Google review links, automatic emails for a second order and for unfinished orders, prepaid cards, and a digital stamp card in Google Wallet and Apple Wallet with notifications.",
          f"- Contact: phone {PHONE_DISPLAY}, email {EMAIL}, WhatsApp and demo requests at {url_on(TARGET, 'en', 'contact')}",
-         f"- Company: Balloz Solutions LLC, 1209 Mountain Road Pl NE STE N, Albuquerque, NM 87110, USA. EIN {EIN}.", "",
+         "",
          "## Products (English)"]
     for p in PRODUCTS:
         L.append(f"- [{P[p]['en']['name']}]({url_on(TARGET, 'en', p)}): {P[p]['en']['card']}")
