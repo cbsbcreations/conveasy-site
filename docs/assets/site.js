@@ -1,9 +1,10 @@
-// Voice demo: Vapi PUBLIC keys, one per site, both limited to the assistant TEST Conveasy, transient assistants off.
-// "conveasy.be website" works on conveasy.be, www.conveasy.be and the test address (cbsbcreations.github.io);
-// "conveasy.ai website" (made 16 Nov 2026) works on conveasy.ai and www.conveasy.ai. Vapi cannot edit a key's origins:
-// a new address needs a new key (Vapi > API Keys).
-var VAPI_PUBLIC_KEY = /(^|\.)conveasy\.ai$/.test(location.hostname) ? '5dfe614c-4691-4c8b-964d-389387bcf20b' : '9fbb5145-6656-435c-910f-0977d6ca78c5';
-var VAPI_SDK_URL = 'https://cdn.jsdelivr.net/npm/@vapi-ai/web@3.0.1/+esm';
+// Voice demo: talks to Conveasy's own voice engine (Conveasy Voice) in the browser, no Vapi any more (27 Nov 2026).
+// POST VOICE_ENGINE/demo/call {assistantId, lang} (sent as plain text: no preflight) gives a short-lived token; the page
+// then opens the WebSocket /web/stream, sends the microphone as 16-bit PCM at 16 kHz and plays what comes back the same way.
+// The engine only answers its listed websites (conveasy.be, conveasy.ai and the test address) and keeps its own limits
+// (a few demos per visitor, a few at once, always a test call). The greeting per page language is set on the engine's
+// demo assistant (conveasy.publicDemo.firstMessages), from the page's lang.
+var VOICE_ENGINE = 'https://voice-u81169.vm.elestio.app';
 // WhatsApp chat demo: the n8n workflow "Conveasy — Website chat demo (WhatsApp)". It gets POST {message, history, lang}
 // and answers {reply, buttons}, {limit: true} or {error}. No key is needed here; the workflow only answers conveasy.be and conveasy.ai.
 var CHAT_DEMO_ENDPOINT = 'https://api.conveasy.be/webhook/conveasy-site-wa-demo';
@@ -172,12 +173,23 @@ var CHAT_DEMO_ENDPOINT = 'https://api.conveasy.be/webhook/conveasy-site-wa-demo'
     steps.forEach(function (li) { fo.observe(li); });
   }
 
-  // Voice demo ("Probeer onze AI"), Vapi Web SDK loaded on first click
+  // Voice demo ("Probeer onze AI") on Conveasy Voice: microphone and voice in the page itself, nothing to load
   (function voiceDemo() {
-    var btns = document.querySelectorAll('[data-vapi]'); if (!btns.length) return;
-    var vapi = null, sdk = null, active = null, timer = null, state = 'idle';
+    var btns = document.querySelectorAll('[data-voice-demo]'); if (!btns.length) return;
+    var call = null, active = null, timer = null, state = 'idle', raf = 0;
     var MAX_SECONDS = 180;
     var failKey = isPreview ? 'preview' : 'error';
+    // The microphone at the page's own rate, low-passed and brought to 16 kHz, 20 ms per message (same as the engine's Talk page)
+    var WORKLET = 'function lp(r,c,t){var h=new Float32Array(t),m=(t-1)/2,f=c/r,s=0;for(var i=0;i<t;i++){var x=i-m;' +
+      'var v=x===0?2*f:Math.sin(2*Math.PI*f*x)/(Math.PI*x);var w=0.42-0.5*Math.cos(2*Math.PI*i/(t-1))+0.08*Math.cos(4*Math.PI*i/(t-1));' +
+      'h[i]=v*w;s+=h[i];}for(var j=0;j<t;j++)h[j]/=s;return h;}' +
+      'class M extends AudioWorkletProcessor{constructor(){super();this.step=sampleRate/16000;this.taps=lp(sampleRate,7000,31);' +
+      'this.hist=new Float32Array(this.taps.length);this.at=0;this.pos=0;this.out=new Int16Array(320);this.n=0;}' +
+      'process(inputs){var ch=inputs[0]&&inputs[0][0];if(!ch)return true;var n=this.taps.length;' +
+      'for(var i=0;i<ch.length;i++){this.hist[this.at]=ch[i];this.at=(this.at+1)%n;this.pos+=1;if(this.pos<this.step)continue;' +
+      'this.pos-=this.step;var a=0;for(var k=0;k<n;k++)a+=this.taps[k]*this.hist[(this.at+k)%n];var s=Math.max(-1,Math.min(1,a));' +
+      'this.out[this.n++]=s<0?s*32768:s*32767;if(this.n===this.out.length){this.port.postMessage(this.out.buffer.slice(0));this.n=0;}}' +
+      'return true;}}registerProcessor("mic-to-16k",M);';
     function box(b) { return b.closest('.demo'); }
     function say(b, key) { var el = box(b) && box(b).querySelector('.demo-state'); if (el) el.textContent = key ? (b.getAttribute('data-m-' + key) || '') : ''; }
     function setState(b, s) {
@@ -188,34 +200,86 @@ var CHAT_DEMO_ENDPOINT = 'https://api.conveasy.be/webhook/conveasy-site-wa-demo'
       b.setAttribute('aria-pressed', s === 'idle' ? 'false' : 'true');
     }
     function orb(v) { if (!active) return; var o = box(active) && box(active).querySelector('.demo-orb'); if (o) o.style.setProperty('--v', reduce ? 0 : Math.min(1, v || 0)); }
-    function end(msg) {
+    // Stops one call's microphone and line; the sound stops too, unless the assistant hung up (then its goodbye plays out)
+    function release(c, letFinish) {
+      if (!c) return;
+      try { if (c.ws) c.ws.close(); } catch (e) {}
+      try { if (c.stream) c.stream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {}
+      var rest = letFinish ? Math.min(8, Math.max(0, c.playHead - c.ctx.currentTime)) : 0;
+      setTimeout(function () { try { if (c.ctx.state !== 'closed') c.ctx.close(); } catch (e) {} }, rest * 1000 + 50);
+    }
+    function end(msg, letFinish) {
       clearTimeout(timer); timer = null;
+      if (raf) { cancelAnimationFrame(raf); raf = 0; }
+      var c = call; call = null;
+      release(c, letFinish);
       if (active) { setState(active, 'idle'); say(active, msg); orb(0); }
       active = null;
     }
-    function load() {
-      if (!sdk) sdk = import(VAPI_SDK_URL).then(function (m) {
-        var V = m && m.default ? m.default : m; if (V && V.default) V = V.default;
-        vapi = new V(VAPI_PUBLIC_KEY);
-        vapi.on('call-start', function () { if (!active) return; setState(active, 'live'); say(active, 'live'); timer = setTimeout(function () { try { vapi.stop(); } catch (e) {} }, MAX_SECONDS * 1000); });
-        vapi.on('call-end', function () { end('ended'); });
-        vapi.on('error', function () { try { vapi.stop(); } catch (e) {} end(failKey); });
-        vapi.on('volume-level', orb);
-        return vapi;
-      });
-      return sdk;
+    function start(b) {
+      active = b; setState(b, 'connecting'); say(b, '');
+      // Made inside the click, so phones let it play sound
+      var C = window.AudioContext || window.webkitAudioContext;
+      var c = call = { ctx: new C(), ws: null, stream: null, playHead: 0 };
+      try { c.ctx.resume().catch(function () {}); } catch (e) {}
+      var lang = (document.documentElement.getAttribute('lang') || 'nl').slice(0, 2).toLowerCase();
+      var gone = function () { return call !== c; };
+      navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 } })
+        .then(function (stream) {
+          c.stream = stream;
+          if (gone()) throw { stopped: true };
+          return fetch(VOICE_ENGINE + '/demo/call', { method: 'POST', body: JSON.stringify({ assistantId: b.getAttribute('data-voice-demo'), lang: lang }) });
+        })
+        .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) throw j; return j; }); })
+        .then(function (opened) {
+          if (gone()) throw { stopped: true };
+          var url = URL.createObjectURL(new Blob([WORKLET], { type: 'application/javascript' }));
+          return c.ctx.audioWorklet.addModule(url).then(function () { URL.revokeObjectURL(url); return opened; });
+        })
+        .then(function (opened) {
+          if (gone()) throw { stopped: true };
+          var ctx = c.ctx;
+          if (ctx.state === 'suspended') ctx.resume();
+          var mic = new AudioWorkletNode(ctx, 'mic-to-16k'), silent = ctx.createGain(); silent.gain.value = 0;
+          ctx.createMediaStreamSource(c.stream).connect(mic); mic.connect(silent).connect(ctx.destination);
+          var voice = ctx.createAnalyser(); voice.fftSize = 512; voice.connect(ctx.destination);
+          var ws = c.ws = new WebSocket(VOICE_ENGINE.replace(/^http/, 'ws') + '/web/stream?callSid=' + encodeURIComponent(opened.callSid) + '&token=' + encodeURIComponent(opened.token));
+          ws.binaryType = 'arraybuffer';
+          var playing = [];
+          function clearPlayback() { playing.forEach(function (s) { try { s.stop(); } catch (e) {} }); playing = []; c.playHead = 0; }
+          mic.port.onmessage = function (ev) { if (ws.readyState === 1) ws.send(ev.data); };
+          ws.onopen = function () {
+            if (gone()) return;
+            setState(b, 'live'); say(b, 'live');
+            // The engine ends the demo itself at its time limit; this is only a safety net
+            timer = setTimeout(function () { end('ended'); }, ((opened.maxSeconds || MAX_SECONDS) + 10) * 1000);
+            var data = new Uint8Array(voice.fftSize);
+            (function level() {
+              if (gone()) return;
+              voice.getByteTimeDomainData(data);
+              var sum = 0; for (var i = 0; i < data.length; i++) { var v = (data[i] - 128) / 128; sum += v * v; }
+              orb(Math.sqrt(sum / data.length) * 4);
+              raf = requestAnimationFrame(level);
+            })();
+          };
+          ws.onmessage = function (ev) {
+            if (typeof ev.data === 'string') { var m = {}; try { m = JSON.parse(ev.data); } catch (e) {} if (m.type === 'clear') clearPlayback(); return; }
+            var pcm = new Int16Array(ev.data); if (!pcm.length) return;
+            var buf = ctx.createBuffer(1, pcm.length, 16000), d = buf.getChannelData(0);
+            for (var i = 0; i < pcm.length; i++) d[i] = pcm[i] / 32768;
+            var src = ctx.createBufferSource(); src.buffer = buf; src.connect(voice);
+            var at = Math.max(ctx.currentTime + 0.05, c.playHead); src.start(at); c.playHead = at + buf.duration;
+            playing.push(src); src.onended = function () { var k = playing.indexOf(src); if (k >= 0) playing.splice(k, 1); };
+          };
+          ws.onclose = function () { if (!gone()) { if (state === 'live') end('ended', true); else end(failKey); } };
+        })
+        .catch(function () { if (!gone()) end(failKey); else release(c); });
     }
     btns.forEach(function (b) {
       b.addEventListener('click', function () {
-        if (state !== 'idle') { if (active === b) { try { vapi && vapi.stop(); } catch (e) {} end('ended'); } return; }
-        if (!VAPI_PUBLIC_KEY || VAPI_PUBLIC_KEY === 'VAPI_PUBLIC_KEY') { say(b, 'notset'); return; }
-        active = b; setState(b, 'connecting'); say(b, '');
-        // The assistant greets in the language of this page (data-first); after that it follows the language the caller speaks
-        var opts = { maxDurationSeconds: MAX_SECONDS }, first = b.getAttribute('data-first');
-        if (first) opts.firstMessage = first;
-        load().then(function (v) { return v.start(b.getAttribute('data-vapi'), opts); })
-          .then(function (call) { if (!call && state === 'connecting') end(failKey); })
-          .catch(function () { sdk = null; end(failKey); });
+        if (state !== 'idle') { if (active === b) end('ended'); return; }
+        if (!window.WebSocket || !window.AudioWorkletNode || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { say(b, failKey); return; }
+        start(b);
       });
     });
   })();

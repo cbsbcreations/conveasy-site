@@ -773,8 +773,10 @@ def flow_band(lang):
     return (f'<section class="band dark flow"><div class="wrap"><div class="section-head"><span class="eyebrow">{e(eb)}</span><h2>{e(title)}</h2></div>'
             f'<div class="flow-grid"><ol class="flow-steps">{lis}</ol><div class="flow-stage" data-step="0" aria-hidden="true">{stage}</div></div></div></section>')
 
-# Nov 11: "Probeer onze AI" voice demo (Vapi). Assistant ID from the owner; the public key goes in site.js.
-VAPI_ASSISTANT_ID = "7ffc6c16-d943-4f97-98e3-a84351ffd954"
+# Nov 11: "Probeer onze AI" voice demo. Since 27 Nov on Conveasy's own voice engine (site.js, VOICE_ENGINE): the demo
+# assistant TEST Conveasy on the engine, with conveasy.publicDemo switched on there. The greeting per page language is set
+# on the engine (publicDemo.firstMessages); the page only sends its language.
+DEMO_ASSISTANT_ID = "7ffc6c16-d943-4f97-98e3-a84351ffd954"
 DEMO = {
     "nl": ("Live demo", "Probeer onze AI", "Praat zelf met onze telefoon-AI. Doe alsof je naar een demo-snackbar belt en bestel iets: frietjes, een snack, een saus.",
            "Start gesprek", "Gesprek beëindigen", "Verbinden…", "Je bent verbonden. Praat maar.", "Gesprek beëindigd.",
@@ -807,21 +809,12 @@ PREVIEW_NOTE = {
     "de": "Die Live-Demo funktioniert in dieser Vorschau nicht. Auf der echten Website funktioniert sie.",
 }
 
-# The voice demo greets in the language of the page: sent to Vapi as the first message when the call starts.
-VOICE_FIRST = {
-    "nl": "Hallo, met Sara van Mario's Snackbar.",
-    "fr": "Bonjour, ici Sara de Mario's Snackbar.",
-    "en": "Hello, this is Sara from Mario's Snackbar.",
-    "tr": "Merhaba, Mario's Snackbar'dan Sara.",
-    "de": "Hallo, hier ist Sara von Mario's Snackbar.",
-}
-
 def demo_band(lang):
     eb, h2, txt, start, stop, wait, live, ended, err, notset, note = DEMO[lang]
     return (f'<section class="band demo-band" id="demo"><div class="wrap"><div class="demo">'
             f'<div class="demo-copy"><span class="eyebrow">{e(eb)}</span><h2>{e(h2)}</h2><p>{e(txt)}</p><p class="demo-note">{e(note)}</p></div>'
             f'<div class="demo-ctl"><div class="demo-orb" aria-hidden="true"><i></i><i></i><i></i></div>'
-            f'<button type="button" class="btn btn-primary demo-btn" data-vapi="{VAPI_ASSISTANT_ID}" data-first="{e(VOICE_FIRST[lang])}" data-state="idle" '
+            f'<button type="button" class="btn btn-primary demo-btn" data-voice-demo="{DEMO_ASSISTANT_ID}" data-state="idle" '
             f'data-l-start="{e(start)}" data-l-stop="{e(stop)}" data-l-wait="{e(wait)}" data-m-live="{e(live)}" data-m-ended="{e(ended)}" data-m-error="{e(err)}" data-m-notset="{e(notset)}" data-m-preview="{e(PREVIEW_NOTE[lang])}">'
             f'<span class="mic" aria-hidden="true"></span><span class="demo-label">{e(start)}</span></button>'
             f'<p class="demo-state" role="status" aria-live="polite"></p></div></div></div></section>')
@@ -1329,9 +1322,6 @@ if __name__ == "__main__":
     # Only what is still open ends up in PLACEHOLDERS.txt: the two demo settings are read from site.js.
     js = open(os.path.join(HERE, "site.js"), encoding="utf-8").read()
     notes = []
-    if "var VAPI_PUBLIC_KEY = 'VAPI_PUBLIC_KEY'" in js:
-        notes.append("Vapi public key (spraakdemo): plak de PUBLIC key in src/site.js, regel 2, in plaats van VAPI_PUBLIC_KEY "
-                     "(na een nieuwe build staat hij ook in assets/site.js). Beperk de key in Vapi tot conveasy.be en tot de demo-assistent.")
     if "var CHAT_DEMO_ENDPOINT = 'CHAT_DEMO_ENDPOINT'" in js:
         notes.append("Chatdemo in WhatsApp-stijl: zet in src/site.js de URL van de n8n-workflow 'Conveasy — Website chat demo (WhatsApp)' "
                      "in plaats van CHAT_DEMO_ENDPOINT. Die krijgt POST {message, history, lang} en antwoordt {reply, buttons}.")

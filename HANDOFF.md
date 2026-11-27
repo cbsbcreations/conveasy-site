@@ -84,8 +84,8 @@ photo library, kiosk hardware 1599, voice greeting per page language, both demos
   SSL/TLS mode Full. Email Address Obfuscation is off and AI crawlers are not blocked (AI Crawl Control), so the pages reach
   search engines and AI assistants exactly as GitHub Pages serves them. Rule simulator (Rules > Rule simulator) shows what
   happens for a given country.
-- Both live demos work on conveasy.ai: the chat demo workflow accepts conveasy.ai and www.conveasy.ai (and es/pt/it), and the voice
-  demo uses its own Vapi public key "conveasy.ai website" there (site.js picks the key by address; see the voice demo section).
+- Both live demos work on conveasy.ai: the chat demo workflow accepts conveasy.ai and www.conveasy.ai (and es/pt/it), and so does
+  the voice engine's demo (see the voice demo section).
 
 ## Added 16 Nov 2026
 - Commission calculator page (src/calculator.py, page_calculator in build.py, script at the end of site.js), every language on
@@ -114,24 +114,32 @@ photo library, kiosk hardware 1599, voice greeting per page language, both demos
   (id B7hzXRnBHMCZXki7 there), POST /webhook/conveasy-site-wa-demo. Moved on 13 Nov 2026 with the rest of n8n; the old copy on
   n8n Cloud (balloz.app.n8n.cloud, id 9eb0PIubSSJ6ovPe) is the fallback and can be switched off once this site calls the new address.
 - The workflow calls Claude Haiku 5.5 directly (credential "Anthropic account"); the menu and rules are in its node "Build Request".
-  The menu is a copy of the Vapi assistant "TEST Conveasy" (Mario's Snackbar): change it in both places.
+  The menu is a copy of the assistant "TEST Conveasy" (Mario's Snackbar, on the voice engine since 27 Nov 2026): change it in both places.
 - It only answers these origins: https://conveasy.be, https://www.conveasy.be, https://conveasy.ai, https://www.conveasy.ai,
   https://cbsbcreations.github.io. It replies in nl, fr, en, tr, de, es, pt and it.
   A new test address has to be added in the workflow's trigger "Chat In" (Allowed Origins and Only Run If).
 - Limits: 300 characters per message, 20 messages per conversation, 1500 messages per day (top of "Build Request").
 - Cost: about $0.0003 per message (Claude Haiku 5.5). Vapi's chat costs $0.005 per message plus the model, so about 15x more.
 
-### Voice demo ("Probeer onze AI"): connected
-- src/site.js: `VAPI_PUBLIC_KEY` is a Vapi public key per site. "conveasy.be website" (made 11 Nov 2026) is limited to the origins
-  https://conveasy.be, https://www.conveasy.be and https://cbsbcreations.github.io; "conveasy.ai website" (made 16 Nov 2026) to
-  https://conveasy.ai and https://www.conveasy.ai. Both are limited to the assistant "TEST Conveasy"
-  (id 7ffc6c16-d943-4f97-98e3-a84351ffd954), with transient assistants off. Vapi cannot add an address to an existing key:
-  a new address needs a new key (Vapi > API Keys) and a line in site.js.
-- Never put the account's general public key (works everywhere, with every assistant) or a private key in the site.
-- A call is cut off after 3 minutes (MAX_SECONDS in site.js, sent to Vapi as maxDurationSeconds).
-- The Vapi SDK is loaded from jsDelivr on the first click (@vapi-ai/web 3.0.1).
-- The assistant greets in the language of the page: VOICE_FIRST in build.py, sent to Vapi as firstMessage when the call starts.
-- The assistant "TEST Conveasy" runs on GPT-6 Luna since 11 Nov 2026 (was GPT-5.6 Luna).
+### Voice demo ("Probeer onze AI"): on Conveasy Voice since 27 Nov 2026 (was Vapi)
+- src/site.js talks to Conveasy's own voice engine (`VOICE_ENGINE`, https://voice-u81169.vm.elestio.app). A click asks
+  POST /demo/call {assistantId, lang} for a call (sent as plain text, so the browser sends no CORS preflight), opens the
+  WebSocket /web/stream with the short-lived token it gets back, sends the microphone as 16-bit PCM at 16 kHz (an AudioWorklet
+  written out in site.js) and plays what comes back the same way. Nothing is loaded from another site and the site holds no key.
+- The button carries the demo assistant: data-voice-demo (DEMO_ASSISTANT_ID in build.py) = "TEST Conveasy" on the engine
+  (id 7ffc6c16-d943-4f97-98e3-a84351ffd954). The engine only lets an assistant with conveasy.publicDemo switched on be asked
+  for this way (engine repo: conveasy_voice/demo.py).
+- conveasy.publicDemo on that assistant (engine dashboard) holds:
+  - the websites it answers (origins): https://conveasy.be, https://www.conveasy.be, https://conveasy.ai, https://www.conveasy.ai,
+    https://cbsbcreations.github.io. A new test address goes there; no new key is needed.
+  - the greeting per page language (firstMessages: nl, fr, en, tr, de, es, pt, it). The page only sends its language.
+  - the limits: 3 minutes per call (maxSeconds), 6 demos per visitor an hour and 20 a day, 150 a day in all, 3 at once.
+    A demo never starts while the engine has 4 or more calls going: the restaurants' phone lines come first.
+- A demo always runs as a test call (nothing reaches a kitchen) on the line "Website demo"; the engine's daily review leaves
+  these calls out. They are in the engine's call log.
+- When it cannot start (busy, a limit reached, microphone refused, engine away) the page shows its error text.
+- The assistant "TEST Conveasy" runs on GPT-6 Luna, with a Cartesia voice that follows the caller's language (nl, en, tr).
+- The legal pages (src/legal) still list Vapi among the providers: other things still run on Vapi. Take it out when Vapi is gone.
 
 ## Business facts used on the site
 - Company: Balloz Solutions LLC, 1209 Mountain Road Pl NE STE N, Albuquerque, NM 87110 ("Road" written out, not "Rd").
