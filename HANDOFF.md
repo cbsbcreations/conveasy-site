@@ -133,12 +133,19 @@ photo library, kiosk hardware 1599, voice greeting per page language, both demos
   - the websites it answers (origins): https://conveasy.be, https://www.conveasy.be, https://conveasy.ai, https://www.conveasy.ai,
     https://cbsbcreations.github.io. A new test address goes there; no new key is needed.
   - the greeting per page language (firstMessages: nl, fr, en, tr, de, es, pt, it). The page only sends its language.
+  - the voice per page language (voices): Dutch Anneliese, English Paige, French Audrey, German Jennifer, Spanish Blanca,
+    Portuguese Beatriz (Brazilian accent: Cartesia has no voice from Portugal), Italian Sofia, Turkish Elif. All women's
+    voices, because the demo assistant is "Sara".
   - the limits: 3 minutes per call (maxSeconds), 6 demos per visitor an hour and 20 a day, 150 a day in all, 3 at once.
     A demo never starts while the engine has 4 or more calls going: the restaurants' phone lines come first.
 - A demo always runs as a test call (nothing reaches a kitchen) on the line "Website demo"; the engine's daily review leaves
   these calls out. They are in the engine's call log.
 - When it cannot start (busy, a limit reached, microphone refused, engine away) the page shows its error text.
-- The assistant "TEST Conveasy" runs on GPT-6 Luna, with a Cartesia voice that follows the caller's language (nl, en, tr).
+- One language per demo (the owner's choice, 27 Nov 2026): each page's demo speaks only that page's language, also when the
+  visitor speaks another one. Sara's greeting says that a restaurant's own voice agent speaks several languages, and so does
+  the text under the button (the last text in DEMO in build.py, and its es/pt/it line in lang_es_pt_it.py). On the engine:
+  publicDemo.oneLanguage (on unless set to false).
+- The assistant "TEST Conveasy" runs on GPT-6 Luna with Cartesia voices.
 - The legal pages (src/legal) still list Vapi among the providers: other things still run on Vapi. Take it out when Vapi is gone.
 
 ## Business facts used on the site
