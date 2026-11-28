@@ -253,6 +253,27 @@ def apply(ns):
         if l in HOME:
             PRICING[l]["faq"] = [q] + list(PRICING[l]["faq"])
 
+    # Nov 28: "we can do takeaway, deliveroo, uber eats integration so it all comes in to one dashboard" (Sammy).
+    # Only what he said: we connect the platforms and their orders come into the same dashboard. No price, no menu sync.
+    FLOW = ns["FLOW"]
+    for l, pl in PLATFORMS.items():
+        if l not in HOME:
+            continue
+        h = HOME[l]
+        h["dash_text"] = pl["dash_text"]
+        h["dash_feats"] = list(h["dash_feats"]) + [pl["feat"]]
+        q, a = pl["faq"]
+        qa = (q, a + " " + pl["price_line"])         # Nov 28: EUR 49 a month for the platform link (Sammy)
+        faq = list(h["faq"])
+        faq.insert(2, qa)                            # after "Where do my orders come in?"
+        h["faq"] = faq
+        P["webshop"][l]["faq"] = list(P["webshop"][l]["faq"]) + [qa]
+        PRICING[l].update(plat_name=pl["feat"][0], plat_price="49", plat_sub=pl["plat_sub"], plat_feats=pl["plat_feats"])
+        eb, title, steps = FLOW[l]
+        steps = list(steps)
+        steps[3] = (steps[3][0], pl["flow"])
+        FLOW[l] = (eb, title, steps)
+
 
 ALWAYS_ON = {
     "nl": ("24/7 bereikbaar",
@@ -279,4 +300,33 @@ LIVE10 = {
     "en": ("How fast can I start?", "You send your menu and we set everything up. You're live within 10 days at most."),
     "tr": ("Ne kadar hızlı başlayabilirim?", "Menünü gönderirsin, her şeyi biz kurarız. En geç 10 gün içinde yayındasın."),
     "de": ("Wie schnell kann ich starten?", "Sie senden Ihre Speisekarte, und wir richten alles ein. Sie sind in höchstens 10 Tagen live."),
+}
+
+
+PLATFORMS = {
+    "nl": {"price_line": "De koppeling kost €49 per maand.", "plat_sub": "Koppeling met je bezorgplatformen", "plat_feats": ["Bestellingen in hetzelfde dashboard", "Naast telefoon, WhatsApp, webshop en kiosk"],
+           "dash_text": "Telefoon, WhatsApp, webshop en kiosk komen samen, net als je bestellingen van Takeaway.com, Uber Eats en Deliveroo. Jij beheert alles vanuit één scherm.",
+           "feat": ("Takeaway.com, Uber Eats en Deliveroo", "We koppelen je bezorgplatformen. Hun bestellingen komen in hetzelfde dashboard als die van je eigen kanalen."),
+           "faq": ("Werkt Conveasy met Takeaway.com, Uber Eats en Deliveroo?", "Ja. We koppelen je Takeaway.com, Uber Eats en Deliveroo aan Conveasy. Hun bestellingen komen dan in hetzelfde dashboard als je bestellingen via telefoon, WhatsApp, webshop en kiosk, zodat je alles op één scherm volgt."),
+           "flow": "Telefoon, WhatsApp, webshop, kiosk en je bezorgplatformen samen op één overzicht."},
+    "fr": {"price_line": "La connexion coûte 49 € par mois.", "plat_sub": "Connexion à vos plateformes de livraison", "plat_feats": ["Commandes dans le même tableau de bord", "À côté du téléphone, de WhatsApp, de la boutique en ligne et de la borne"],
+           "dash_text": "Téléphone, WhatsApp, boutique en ligne et borne réunis, tout comme vos commandes Takeaway.com, Uber Eats et Deliveroo. Vous gérez tout depuis un seul écran.",
+           "feat": ("Takeaway.com, Uber Eats et Deliveroo", "Nous connectons vos plateformes de livraison. Leurs commandes arrivent dans le même tableau de bord que celles de vos propres canaux."),
+           "faq": ("Conveasy fonctionne-t-il avec Takeaway.com, Uber Eats et Deliveroo ?", "Oui. Nous connectons vos comptes Takeaway.com, Uber Eats et Deliveroo à Conveasy. Leurs commandes arrivent alors dans le même tableau de bord que vos commandes par téléphone, WhatsApp, boutique en ligne et borne, pour tout suivre sur un seul écran."),
+           "flow": "Téléphone, WhatsApp, boutique en ligne, borne et vos plateformes de livraison réunis en un seul aperçu."},
+    "en": {"price_line": "The link costs €49 a month.", "plat_sub": "Link with your delivery platforms", "plat_feats": ["Orders in the same dashboard", "Next to phone, WhatsApp, webshop and kiosk"],
+           "dash_text": "Phone, WhatsApp, webshop and kiosk come together, and so do your Takeaway.com, Uber Eats and Deliveroo orders. You run everything from one screen.",
+           "feat": ("Takeaway.com, Uber Eats and Deliveroo", "We connect your delivery platforms. Their orders come into the same dashboard as those from your own channels."),
+           "faq": ("Does Conveasy work with Takeaway.com, Uber Eats and Deliveroo?", "Yes. We connect your Takeaway.com, Uber Eats and Deliveroo accounts to Conveasy. Their orders then come into the same dashboard as your phone, WhatsApp, webshop and kiosk orders, so you follow everything on one screen."),
+           "flow": "Phone, WhatsApp, webshop, kiosk and your delivery platforms together in one overview."},
+    "tr": {"price_line": "Bağlantının ücreti ayda €49.", "plat_sub": "Teslimat platformlarının bağlantısı", "plat_feats": ["Siparişler aynı panoda", "Telefon, WhatsApp, online sipariş ve kiosk ile birlikte"],
+           "dash_text": "Telefon, WhatsApp, online sipariş ve kiosk bir araya gelir; Takeaway.com, Uber Eats ve Deliveroo siparişlerin de. Her şeyi tek bir ekrandan yönetirsin.",
+           "feat": ("Takeaway.com, Uber Eats ve Deliveroo", "Teslimat platformlarını bağlıyoruz. Oradan gelen siparişler de kendi kanallarının siparişleriyle aynı panoya düşer."),
+           "faq": ("Conveasy Takeaway.com, Uber Eats ve Deliveroo ile çalışır mı?", "Evet. Takeaway.com, Uber Eats ve Deliveroo hesaplarını Conveasy'ye bağlıyoruz. Bu siparişler de telefon, WhatsApp, online sipariş ve kiosk siparişlerinle aynı panoya düşer; böylece her şeyi tek ekrandan takip edersin."),
+           "flow": "Telefon, WhatsApp, online sipariş, kiosk ve teslimat platformların tek bir genel bakışta."},
+    "de": {"price_line": "Die Anbindung kostet 49 € im Monat.", "plat_sub": "Anbindung Ihrer Lieferplattformen", "plat_feats": ["Bestellungen im selben Dashboard", "Neben Telefon, WhatsApp, Webshop und Kiosk"],
+           "dash_text": "Telefon, WhatsApp, Webshop und Kiosk kommen zusammen, genau wie Ihre Bestellungen von Takeaway.com, Uber Eats und Deliveroo. Sie steuern alles über einen Bildschirm.",
+           "feat": ("Takeaway.com, Uber Eats und Deliveroo", "Wir verbinden Ihre Lieferplattformen. Deren Bestellungen landen im selben Dashboard wie die Ihrer eigenen Kanäle."),
+           "faq": ("Funktioniert Conveasy mit Takeaway.com, Uber Eats und Deliveroo?", "Ja. Wir verbinden Ihre Konten bei Takeaway.com, Uber Eats und Deliveroo mit Conveasy. Deren Bestellungen landen dann im selben Dashboard wie Ihre Bestellungen per Telefon, WhatsApp, Webshop und Kiosk, sodass Sie alles auf einem Bildschirm verfolgen."),
+           "flow": "Telefon, WhatsApp, Webshop, Kiosk und Ihre Lieferplattformen zusammen in einer Übersicht."},
 }

@@ -997,7 +997,7 @@ def page_pricing(lang, prefix):
 <section class="band"><div class="wrap">
 <div class="price-group"><h2>{e(d["phone_h"])}</h2><p class="note">{e(d["phone_note"])}</p><div class="price-grid">{phone_tiers(lang, pg)}</div></div>
 <div class="price-group"><h2>{e(d["text_h"])}</h2><div class="price-grid">{price_card(P["whatsapp"][lang]["name"], "99", u["per_month"], d["year"], d["wa_feats"], lang, pg, note=d["setup_other"])}{price_card(P["webshop"][lang]["name"], "79", u["per_month"], d["year"], d["web_feats"], lang, pg, note=d["setup_other"])}</div></div>
-<div class="price-group"><h2>{e(d["more_h"])}</h2><div class="price-grid">{price_card(P["kiosk"][lang]["name"], d["kiosk_price"], u["per_month"], d["kiosk_sub"], d["kiosk_feats"], lang, pg, note=d["setup_other"])}{price_card(P["marketing"][lang]["name"], d["mkt_price"], u["per_month"], "", d["mkt_feats"], lang, pg)}</div></div>
+<div class="price-group"><h2>{e(d["more_h"])}</h2><div class="price-grid">{price_card(P["kiosk"][lang]["name"], d["kiosk_price"], u["per_month"], d["kiosk_sub"], d["kiosk_feats"], lang, pg, note=d["setup_other"])}{price_card(P["marketing"][lang]["name"], d["mkt_price"], u["per_month"], "", d["mkt_feats"], lang, pg)}{price_card(d["plat_name"], d["plat_price"], u["per_month"], d["plat_sub"], d["plat_feats"], lang, pg) if d.get("plat_name") else ""}</div></div>
 <div class="card" style="max-width:820px"><p><strong>{e(d["combo"])}</strong></p><p>{ph(d["trial"], lang, pg)}</p><p>{ph(d["hardware"], lang, pg)}</p><p><a class="more" href="{prefix + path_of(lang, "contact")}">{e(u["demo"])} →</a> &nbsp; <a class="more" href="{prefix + path_of(lang, "calculator")}">{e(CALC[lang]["nav"])} →</a></p></div>
 </div></section>'''
     body += refer_band(lang, prefix) + faq_band(lang, d["faq"], pg) + cta_band(lang, prefix)
@@ -1175,6 +1175,7 @@ def llms():
          "- Works separately from the restaurant's till (POS); each channel can be bought on its own.",
          "- Works for every kind of restaurant: it uses the restaurant's own menu. Pages for frituren (Belgian fry shops), sushi restaurants, pizzerias, burger restaurants, kebab shops and all other restaurants.",
          "- Table reservations 24/7 through the phone AI and the WhatsApp AI; each reservation (name, date, time, party size) lands in the dashboard. Included in the phone AI and WhatsApp AI price at no extra cost.",
+         "- Takeaway.com, Uber Eats and Deliveroo: we connect them to Conveasy for €49 a month, so their orders come into the same dashboard as phone, WhatsApp, webshop and kiosk orders.",
          "- Marketing AI: €69/month. Announcements to customers on all channels, Google review links, automatic emails for a second order and for unfinished orders, prepaid cards, and a digital stamp card in Google Wallet and Apple Wallet with notifications.",
          f"- Contact: phone {PHONE_DISPLAY}, email {EMAIL}, WhatsApp and demo requests at {url_on(TARGET, 'en', 'contact')}",
          "",
