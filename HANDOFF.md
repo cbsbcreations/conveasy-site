@@ -159,6 +159,12 @@ photo library, kiosk hardware 1599, voice greeting per page language, both demos
   site). The workflow keeps no IP address or other personal data, only takes calls from the Conveasy sites and stops at
   3000 events a day. Visitors without the tag send nothing.
 - Rows with src "test" are tests, not visitors.
+- Where the tag is set: in OpenAI Ads Manager, at campaign level (Campagne bewerken → Trackingparameters:
+  `utm_source=chatgpt&utm_campaign=telefoon-nl`), so every ad in the campaign gets it; leave the ad-level field empty.
+  Links in ChatGPT's own answers (not ads) usually carry `utm_source=chatgpt.com`; those are counted under that name.
+- Since 11 Dec 2026 the only active ad is "Restauranteigenaar" ("Restauranteigenaar?" / "AI neemt je telefoon op en
+  noteert elke bestelling."); the first ad "Telefoon AI" is paused. Objective is still Clicks (advice given: switch to
+  conversions only once demo requests come in every week). French campaign: the owner said not yet.
 
 ## Business facts used on the site
 - Company: Balloz Solutions LLC, 1209 Mountain Road Pl NE STE N, Albuquerque, NM 87110 ("Road" written out, not "Rd").
