@@ -148,6 +148,18 @@ photo library, kiosk hardware 1599, voice greeting per page language, both demos
 - The assistant "TEST Conveasy" runs on GPT-6 Luna with Cartesia voices.
 - The legal pages (src/legal) still list Vapi among the providers: other things still run on Vapi. Take it out when Vapi is gone.
 
+## Ad tracking (11 Dec 2026)
+- Only visitors whose link carries `utm_source` (the ChatGPT ad: `utm_source=chatgpt`; a Google ad would use `google`) are
+  counted. site.js (`track()`) then sends small events with navigator.sendBeacon to the n8n workflow
+  "Conveasy — Website events from ads (tracking)" (webhook `conveasy-site-events`), which puts one row per event in the
+  n8n data table `conveasy_site_events`: src, ev, page, lang, entry (first page of the visit or not).
+- Events: view (each page), voice_click / voice_live / voice_fail (voice demo), chat_demo (first chat message), whatsapp,
+  call, copy_number, demo_form.
+- No cookies and nothing stored on the visitor's device: the tag travels in the link (site.js adds it to links within the
+  site). The workflow keeps no IP address or other personal data, only takes calls from the Conveasy sites and stops at
+  3000 events a day. Visitors without the tag send nothing.
+- Rows with src "test" are tests, not visitors.
+
 ## Business facts used on the site
 - Company: Balloz Solutions LLC, 1209 Mountain Road Pl NE STE N, Albuquerque, NM 87110 ("Road" written out, not "Rd").
   EIN 61-2205005. Email conveasyai@gmail.com. Since 27 Nov 2026 the company's name, US address and EIN appear only on the legal

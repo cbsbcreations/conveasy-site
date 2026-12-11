@@ -8,12 +8,45 @@ var VOICE_ENGINE = 'https://voice-u81169.vm.elestio.app';
 // WhatsApp chat demo: the n8n workflow "Conveasy — Website chat demo (WhatsApp)". It gets POST {message, history, lang}
 // and answers {reply, buttons}, {limit: true} or {error}. No key is needed here; the workflow only answers conveasy.be and conveasy.ai.
 var CHAT_DEMO_ENDPOINT = 'https://api.conveasy.be/webhook/conveasy-site-wa-demo';
+// Ad tracking (11 Dec 2026): the n8n workflow "Conveasy — Website events from ads (tracking)" puts each event in the data
+// table conveasy_site_events. Only visitors whose link carries utm_source (the ChatGPT ad: utm_source=chatgpt) send events.
+var EVENTS_ENDPOINT = 'https://api.conveasy.be/webhook/conveasy-site-events';
 
 (function () {
   var root = document.documentElement;
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   // The preview build (orange bar on top) runs inside Claude's preview, where a page cannot use the microphone or reach Vapi and n8n
   var isPreview = !!document.querySelector('.preview-bar');
+
+  // Visitors from an ad: what they do here is counted (view, voice demo, chat demo, WhatsApp, call, copy number, demo form).
+  // No cookies and nothing stored on the device: the tag travels in the link itself (added to links within the site),
+  // and the workflow keeps no IP address or other personal data, only source, event, page, language and first page or not.
+  var adSrc = (function () {
+    var m = /[?&]utm_source=([A-Za-z0-9_.-]{2,24})(?:&|$)/.exec(location.search);
+    return m ? m[1].toLowerCase() : '';
+  })();
+  function track(ev) {
+    if (!adSrc || isPreview) return;
+    try {
+      var entry = /^https?:\/\/(www\.)?conveasy\.(be|ai)\//.test(document.referrer) ? '0' : '1';
+      var data = new URLSearchParams({ src: adSrc, ev: ev, page: location.pathname, lang: (root.getAttribute('lang') || '').slice(0, 2), entry: entry });
+      if (navigator.sendBeacon && navigator.sendBeacon(EVENTS_ENDPOINT, data)) return;
+      fetch(EVENTS_ENDPOINT, { method: 'POST', body: data, mode: 'no-cors', keepalive: true }).catch(function () {});
+    } catch (err) {}
+  }
+  if (adSrc) {
+    track('view');
+    document.addEventListener('click', function (e) {
+      var a = e.target && e.target.closest ? e.target.closest('a[href]') : null; if (!a) return;
+      var href = a.getAttribute('href') || '';
+      if (/^(https:\/\/(wa\.me|api\.whatsapp\.com)\/|whatsapp:)/i.test(href)) { track('whatsapp'); return; }
+      if (/^tel:/i.test(href)) { track('call'); return; }
+      // Same site: keep the tag on the link, so the next page knows the visitor came from the ad too
+      if (a.host === location.host && href.charAt(0) !== '#' && !/[?&]utm_source=/.test(a.search)) {
+        try { var u = new URL(a.href); u.searchParams.set('utm_source', adSrc); a.href = u.toString(); } catch (err) {}
+      }
+    }, true);
+  }
 
   // Close open menus when clicking elsewhere
   document.addEventListener('click', function (e) {
@@ -24,6 +57,7 @@ var CHAT_DEMO_ENDPOINT = 'https://api.conveasy.be/webhook/conveasy-site-wa-demo'
   document.querySelectorAll('[data-copy]').forEach(function (btn) {
     btn.addEventListener('click', function () {
       var text = btn.getAttribute('data-copy');
+      track('copy_number');
       var done = function () { var old = btn.textContent; btn.textContent = btn.getAttribute('data-done') || 'OK'; setTimeout(function () { btn.textContent = old; }, 1800); };
       try { navigator.clipboard.writeText(text).then(done, function () { selectNum(); }); } catch (err) { selectNum(); }
     });
@@ -51,6 +85,7 @@ var CHAT_DEMO_ENDPOINT = 'https://api.conveasy.be/webhook/conveasy-site-wa-demo'
     var subject = (form.getAttribute('data-subject') || 'Demo') + (rest && rest.value.trim() ? ' - ' + rest.value.trim() : '');
     var url = 'mailto:' + form.getAttribute('data-to') + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(lines.join('\n'));
     var msg = form.querySelector('.form-msg'); if (msg) msg.hidden = false;
+    track('demo_form');
     window.location.href = url;
   });
 
@@ -209,6 +244,7 @@ var CHAT_DEMO_ENDPOINT = 'https://api.conveasy.be/webhook/conveasy-site-wa-demo'
       setTimeout(function () { try { if (c.ctx.state !== 'closed') c.ctx.close(); } catch (e) {} }, rest * 1000 + 50);
     }
     function end(msg, letFinish) {
+      if (msg === failKey) track('voice_fail');
       clearTimeout(timer); timer = null;
       if (raf) { cancelAnimationFrame(raf); raf = 0; }
       var c = call; call = null;
@@ -251,6 +287,7 @@ var CHAT_DEMO_ENDPOINT = 'https://api.conveasy.be/webhook/conveasy-site-wa-demo'
           ws.onopen = function () {
             if (gone()) return;
             setState(b, 'live'); say(b, 'live');
+            track('voice_live');
             // The engine ends the demo itself at its time limit; this is only a safety net
             timer = setTimeout(function () { end('ended'); }, ((opened.maxSeconds || MAX_SECONDS) + 10) * 1000);
             var data = new Uint8Array(voice.fftSize);
@@ -278,7 +315,8 @@ var CHAT_DEMO_ENDPOINT = 'https://api.conveasy.be/webhook/conveasy-site-wa-demo'
     btns.forEach(function (b) {
       b.addEventListener('click', function () {
         if (state !== 'idle') { if (active === b) end('ended'); return; }
-        if (!window.WebSocket || !window.AudioWorkletNode || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { say(b, failKey); return; }
+        track('voice_click');
+        if (!window.WebSocket || !window.AudioWorkletNode || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { say(b, failKey); track('voice_fail'); return; }
         start(b);
       });
     });
@@ -324,6 +362,7 @@ var CHAT_DEMO_ENDPOINT = 'https://api.conveasy.be/webhook/conveasy-site-wa-demo'
         var ty = typing();
         if (!ready) { setTimeout(function () { ty.remove(); add(box.getAttribute('data-m-notset'), 'in sys'); done(); }, 700); return; }
         if (turns >= MAX_TURNS) { setTimeout(function () { ty.remove(); add(box.getAttribute('data-m-limit'), 'in sys'); done(); }, 500); return; }
+        if (!turns) track('chat_demo');
         turns++;
         var ctl = window.AbortController ? new AbortController() : null;
         var timer = setTimeout(function () { if (ctl) ctl.abort(); }, TIMEOUT_MS);
