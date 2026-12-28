@@ -1079,6 +1079,10 @@ SEARCH_CONSOLE_FILES = {"be": ("google6824dbdb3a323a04",)}
 # Bing Webmaster Tools (signed in with the Google account cbsbcreations): this file verifies every site of that Bing account.
 BING_SITE_AUTH = '<?xml version="1.0"?>\n<users>\n\t<user>F9692E89D3413CE1E7C5B84A8A89E30E</user>\n</users>\n'
 FB_TAG = f'<meta name="facebook-domain-verification" content="{FB_DOMAIN_VERIFY}">' if TARGET == "be" else ""  # verifies conveasy.be only
+# 28 Dec 2026: verification tag the owner asked for in the head of the conveasy.ai home page (the root index.html only,
+# right after the viewport line). Do not remove it.
+AI_HOME_VERIFY_TAG = '<meta name="business-profile-verification" content="tsxDe9rxfNlqPvaURuTIoAboYSmmXZx3H_KPy27eY4Y">'
+VIEWPORT_TAG = '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">'
 # The Framer site's addresses. /privacy, /terms and /data-deletion are set in Meta's app for WhatsApp, so they stay real pages
 # (each with that one English document); /about and /contact send visitors on to the new English pages.
 OLD_DOCS = ("privacy", "terms", "data-deletion")
@@ -1266,6 +1270,9 @@ def build(outdir, preview):
             write(os.path.join(outdir, path_of(l, pid)), page)
             hashes[canonical(l, pid)] = hashlib.sha1(re.sub(r"\?v=[0-9a-f]{8}", "", page).encode()).hexdigest()[:16]
     root = render(ROOT_LANG, "home", "", preview)
+    if TARGET == "ai" and not preview:
+        assert root.count(VIEWPORT_TAG) == 1, "conveasy.ai home page: viewport line not found once, verification tag not placed"
+        root = root.replace(VIEWPORT_TAG, VIEWPORT_TAG + "\n" + AI_HOME_VERIFY_TAG, 1)
     if TARGET == "be" and not preview:
         root = root.replace("</head>", BE_ROOT_SCRIPT + "\n</head>", 1)
     write(os.path.join(outdir, "index.html"), root)
