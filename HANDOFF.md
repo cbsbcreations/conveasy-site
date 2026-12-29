@@ -122,7 +122,7 @@ photo library, kiosk hardware 1599, voice greeting per page language, both demos
 - Cost: about $0.0003 per message (Claude Haiku 5.5). Vapi's chat costs $0.005 per message plus the model, so about 15x more.
 
 ### Voice demo ("Probeer onze AI"): on Conveasy Voice since 27 Nov 2026 (was Vapi)
-- src/site.js talks to Conveasy's own voice engine (`VOICE_ENGINE`, https://voice-u81169.vm.elestio.app). A click asks
+- src/site.js talks to Conveasy's own voice engine (`VOICE_ENGINE`, https://voice.conveasy.be). A click asks
   POST /demo/call {assistantId, lang} for a call (sent as plain text, so the browser sends no CORS preflight), opens the
   WebSocket /web/stream with the short-lived token it gets back, sends the microphone as 16-bit PCM at 16 kHz (an AudioWorklet
   written out in site.js) and plays what comes back the same way. Nothing is loaded from another site and the site holds no key.

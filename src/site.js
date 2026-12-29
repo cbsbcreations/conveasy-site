@@ -4,7 +4,7 @@
 // The engine only answers its listed websites (conveasy.be, conveasy.ai and the test address) and keeps its own limits
 // (a few demos per visitor, a few at once, always a test call). The greeting per page language is set on the engine's
 // demo assistant (conveasy.publicDemo.firstMessages), from the page's lang.
-var VOICE_ENGINE = 'https://voice-u81169.vm.elestio.app';
+var VOICE_ENGINE = 'https://voice.conveasy.be';
 // WhatsApp chat demo: the n8n workflow "Conveasy — Website chat demo (WhatsApp)". It gets POST {message, history, lang}
 // and answers {reply, buttons}, {limit: true} or {error}. No key is needed here; the workflow only answers conveasy.be and conveasy.ai.
 var CHAT_DEMO_ENDPOINT = 'https://api.conveasy.be/webhook/conveasy-site-wa-demo';
