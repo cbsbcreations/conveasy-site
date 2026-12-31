@@ -1324,6 +1324,8 @@ if __name__ == "__main__":
     build(os.path.join(ROOT, "docs"), False)
     write(os.path.join(ROOT, "docs", ".nojekyll"), "")  # GitHub Pages: serve the files as they are
     live_extras(os.path.join(ROOT, "docs"))              # CNAME, the old Framer addresses, 404
+    # The clickable demo of the waiter system, built in the webshop repo (scripts/ober-demo). Not in the menu or the sitemap.
+    shutil.copytree(os.path.join(HERE, "garson"), os.path.join(ROOT, "docs", "garson"))
     PLACEHOLDERS.clear()
     build(os.path.join(ROOT, "preview"), True)
     # placeholder list (Dutch wording) for the owner
